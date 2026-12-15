@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intan Kost and Gueshouse – Sewa Kos Harian, Mingguan, Bulanan</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--g:#0f766e;--g2:#14b8a6;--dark:#0f172a;--mut:#64748b;--bg:#f1f5f9;--line:#e2e8f0;--acc:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--dark);line-height:1.5}
+a{color:inherit}
+.mut{color:var(--mut);font-size:.85rem}
+header{position:sticky;top:0;z-index:500;background:#fff;border-bottom:1px solid var(--line)}
+.nav{max-width:1200px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:800;font-size:1.2rem;color:var(--g);text-decoration:none;white-space:nowrap}
+.nav nav{display:flex;align-items:center;gap:16px}
+.nav a.l{text-decoration:none;color:var(--mut);font-size:.95rem}
+.nav a.l:hover{color:var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;background:var(--acc);color:#1c1917;font-weight:700;padding:12px 24px;border-radius:10px;font-size:1rem;text-decoration:none;font-family:inherit}
+.btn:hover{filter:brightness(1.05)}
+.btn.g{background:var(--g);color:#fff}
+.btn.wa{background:#25d366;color:#fff}
+.btn.ghost{background:#fff;border:1px solid #cbd5e1;color:var(--dark)}
+.btn.red{background:#fee2e2;color:#b91c1c}
+.btn.sm{padding:7px 12px;font-size:.85rem;border-radius:8px}
+/* hero */
+.hero{background-size:cover;background-position:center;color:#fff;padding:80px 20px 70px}
+.hero .in{max-width:1100px;margin:auto}
+.hero h1{font-size:clamp(1.8rem,5vw,3.1rem);line-height:1.12;max-width:700px}
+.hero p{margin:14px 0 24px;max-width:560px;opacity:.92;font-size:1.05rem}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.hstats{display:flex;gap:30px;margin-top:36px;flex-wrap:wrap}
+.hstats div{border-left:3px solid var(--acc);padding-left:12px}
+.hstats b{display:block;font-size:1.5rem}
+.hstats span{font-size:.85rem;opacity:.85}
+section{max-width:1100px;margin:auto;padding:48px 20px 10px;scroll-margin-top:60px}
+h2{font-size:1.6rem;margin-bottom:6px}
+.sub{color:var(--mut);margin-bottom:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+/* lokasi */
+.locs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
+.loc{cursor:pointer;transition:.15s;border:2px solid var(--line);padding:0;overflow:hidden}
+.loc:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.loc.on{border-color:var(--g);box-shadow:0 6px 18px rgba(15,118,110,.2)}
+.loc .ph{position:relative;height:180px;cursor:zoom-in;background:#e2e8f0}
+.loc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.loc .badge{position:absolute;left:10px;bottom:10px;background:rgba(15,23,42,.75);color:#fff;font-size:.75rem;padding:3px 9px;border-radius:99px}
+.loc .avail{position:absolute;right:10px;top:10px;background:#fff;color:var(--g);font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px}
+.loc .avail.full{color:#b91c1c}
+.loc .lb{padding:14px 16px}
+.loc h3{font-size:1.05rem}
+.loc .ad{color:var(--mut);font-size:.86rem;margin:4px 0 8px}
+.loc .pr{font-size:.84rem;display:flex;gap:10px;flex-wrap:wrap}
+.loc .pr b{color:var(--g)}
+.tag{display:inline-block;background:#ccfbf1;color:#115e59;font-size:.75rem;padding:2px 8px;border-radius:99px;margin:8px 4px 0 0}
+#map{height:320px;border-radius:14px;border:1px solid var(--line);background:#e2e8f0;z-index:1}
+.mapnote{font-size:.85rem;color:var(--mut);margin-top:8px}
+/* galeri */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:10px}
+.gal figure{position:relative;overflow:hidden;border-radius:12px;cursor:zoom-in;margin:0;background:#e2e8f0}
+.gal figure:first-child{grid-column:span 2;grid-row:span 2}
+.gal img{width:100%;height:100%;object-fit:cover;transition:.35s;display:block}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;font-size:.82rem;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+@media(max-width:700px){.gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:120px}}
+/* sewa */
+.grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.nav a.l{display:none}}
+.step{margin-bottom:16px}
+.step h3{font-size:1rem;margin-bottom:10px}
+.step h3 i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-size:.8rem;margin-right:8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:90px;padding:10px;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:600;font-size:.95rem;font-family:inherit}
+.seg button.on{border-color:var(--g);background:#f0fdfa;color:var(--g)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row,.row3{grid-template-columns:1fr}}
+label.f,div.f{display:block;font-size:.85rem;font-weight:600;margin-bottom:10px;color:#334155}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],input[type=password],input:not([type]),select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;margin-top:4px;background:#fff;color:var(--dark)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g2);border-color:transparent}
+.fac{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.fac label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.fac label.on{border-color:var(--g);background:#f0fdfa}
+.fac input{width:18px;height:18px;accent-color:var(--g);flex:none}
+.fac .n{flex:1;font-size:.92rem}
+.fac .n small{display:block;color:var(--mut);font-size:.78rem}
+.fac .p{font-size:.85rem;font-weight:700;color:var(--g);white-space:nowrap}
+.sum{position:sticky;top:76px}
+.sum h3{margin-bottom:10px}
+.sumimg{width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block}
+.avl{font-size:.82rem;font-weight:600;margin-bottom:6px}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ln span:last-child{white-space:nowrap;font-weight:600}
+.ln small{display:block;color:var(--mut);font-size:.78rem;font-weight:400}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:2px solid var(--dark);font-weight:800}
+.tot span:last-child{font-size:1.4rem;color:var(--g)}
+.err{color:#b91c1c;font-size:.8rem;display:none;margin-top:2px;font-weight:400}
+.invalid input{border-color:#dc2626}
+.invalid .err{display:block}
+footer{text-align:center;color:var(--mut);padding:40px 20px;font-size:.88rem}
+/* overlay umum */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;place-items:center;z-index:1000;padding:14px}
+.ov.show{display:grid}
+.mdl{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mdl.s{max-width:400px}
+.mh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.mh h3{flex:1;font-size:1.1rem}
+.x{background:none;border:0;font-size:1.5rem;cursor:pointer;color:var(--mut);line-height:1}
+.mb{padding:18px;overflow:auto}
+.mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+/* chat */
+.chat{background:#fff;border-radius:16px;width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.ch-h{background:#075e54;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-weight:800}
+.ch-h small{display:block;opacity:.8;font-size:.75rem}
+.ch-h button{margin-left:auto;background:none;border:0;color:#fff;font-size:1.4rem;cursor:pointer}
+.ch-b{background:#ece5dd;padding:14px;overflow:auto;flex:1;min-height:260px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 11px;border-radius:10px;font-size:.88rem;white-space:pre-wrap;box-shadow:0 1px 1px rgba(0,0,0,.1);animation:pop .25s}
+.m.me{align-self:flex-end;background:#d9fdd3}
+.m.ad{align-self:flex-start;background:#fff}
+.m time{display:block;text-align:right;font-size:.68rem;color:#667781;margin-top:2px}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:8px 12px;font-size:.85rem;color:var(--mut)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ch-f{padding:12px;display:flex;gap:8px;background:#f0f2f5}
+.ch-f .btn{flex:1;padding:10px;font-size:.92rem}
+/* lightbox */
+#lbOv{background:rgba(2,6,23,.92)}
+.lbx{position:relative;max-width:1000px;width:100%;text-align:center}
+.lbx img{max-width:100%;max-height:78vh;border-radius:10px;display:block;margin:auto}
+.lbx p{color:#fff;margin-top:10px;font-size:.92rem}
+.lbn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.2);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer}
+.lbn:hover{background:rgba(255,255,255,.35)}
+#lbPrev{left:8px}#lbNext{right:8px}
+#lbClose{position:absolute;top:-6px;right:0;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer}
+/* admin */
+#adm{max-width:1200px;margin:auto;padding:20px}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ahead h1{font-size:1.4rem}
+.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;padding-bottom:4px}
+.atabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:#475569;font-family:inherit;font-size:.9rem}
+.atabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.cnt{font-style:normal;background:#ef4444;color:#fff;border-radius:99px;padding:0 7px;font-size:.75rem;margin-left:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi small{color:var(--mut);font-weight:600;font-size:.8rem}
+.kpi b{display:block;font-size:1.35rem;margin:3px 0}
+.kpi span{font-size:.76rem;color:var(--mut)}
+.kpi.hl{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border:0}
+.kpi.hl small,.kpi.hl span{color:#ccfbf1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.g2{grid-template-columns:1fr}}
+.card h3{font-size:1.02rem;margin-bottom:10px}
+.tbl-w{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;color:var(--mut);letter-spacing:.03em;background:#f8fafc;white-space:nowrap}
+td .mut{font-size:.8rem}
+.st{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.st.aktif{background:#dcfce7;color:#166534}.st.menunggu{background:#fef3c7;color:#92400e}.st.akan{background:#dbeafe;color:#1e40af}.st.selesai{background:#e2e8f0;color:#334155}.st.batal{background:#fee2e2;color:#991b1b}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;min-width:70px;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--g2)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{width:auto;margin:0;flex:1;min-width:150px}
+.toolbar.end{justify-content:flex-end;margin:10px 0 0}
+.act{white-space:nowrap}
+.act button,.act a{font:inherit;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;cursor:pointer;text-decoration:none;display:inline-block;margin:0 2px 4px 0}
+.act .ok{background:var(--g);color:#fff;border-color:var(--g)}
+.act .del{color:#b91c1c}
+.chk{display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;margin-top:4px}
+.chk input{width:16px;height:16px;accent-color:var(--g)}
+.ti td{padding:6px 4px}
+.ti input{padding:7px 8px;margin:0;font-size:.85rem;min-width:90px}
+.lcard{margin-bottom:16px}
+.lcard h3{display:flex;align-items:center;gap:8px}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.photos div{position:relative;width:120px;height:82px;border-radius:8px;overflow:hidden;background:#e2e8f0}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos button{position:absolute;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(15,23,42,.7);color:#fff;cursor:pointer;font-size:.85rem;line-height:1}
+.photos .pd{right:4px}.photos .pm{left:4px}
+.photos .mainb{position:absolute;left:4px;top:4px;background:var(--acc);font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:99px}
+.bktot{background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:12px;font-size:.9rem;margin-top:6px}
+.bktot .big{font-size:1.2rem;color:var(--g)}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;justify-content:flex-end;gap:8px}
+.hprev{width:100%;max-width:360px;height:140px;object-fit:cover;border-radius:10px;margin:6px 0 10px;display:block;background:#e2e8f0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--dark);color:#fff;padding:10px 18px;border-radius:10px;z-index:2000;opacity:0;transition:.25s;pointer-events:none;font-size:.9rem;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.list-i{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.list-i:last-child{border:0}
+</style>
+</head>
+<body>
+
+<header><div class="nav">
+  <a class="logo" href="#" id="logo">🏠 <span class="brand">Intan Kost and Guest House</span></a>
+  <nav id="pubNav">
+    <a class="l" href="#lokasi">Lokasi</a><a class="l" href="#galeri">Galeri</a><a class="l" href="#sewa">Atur Sewa</a><a class="l" href="#data">Pesan</a>
+    <button class="btn sm ghost" id="admBtn">🔐 Login Admin</button>
+  </nav>
+  <nav id="admNav" hidden>
+    <button class="btn sm ghost" id="toPub">👁️ Lihat website</button>
+    <button class="btn sm red" id="logout">Keluar</button>
+  </nav>
+</div></header>
+
+<!-- ================= HALAMAN PUBLIK ================= -->
+<main id="pub">
+  <div class="hero" id="hero"><div class="in">
+    <h1 id="heroT"></h1>
+    <p id="heroS"></p>
+    <div class="cta"><a class="btn" href="#sewa">Mulai Atur Sewa</a><a class="btn ghost" href="#galeri">📷 Lihat Foto Kamar</a></div>
+    <div class="hstats" id="hStats"></div>
+  </div></div>
+
+  <section id="lokasi">
+    <h2>Lokasi Kos</h2>
+    <p class="sub">Klik kartu untuk memilih lokasi. Klik fotonya untuk melihat semua foto kamar.</p>
+    <div class="locs" id="locs"></div>
+    <div id="map"></div>
+    <p class="mapnote" id="mapnote"></p>
+  </section>
+
+  <section id="galeri">
+    <h2>Galeri Kamar & Fasilitas</h2>
+    <p class="sub">Foto kamar dan area bersama. Klik untuk memperbesar.</p>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <section id="sewa">
+    <h2>Atur Sewa & Fasilitas</h2>
+    <p class="sub">Centang fasilitas yang kamu mau. Total harga dihitung otomatis.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="step"><h3><i>1</i>Lokasi kos</h3><select id="selLoc"></select></div>
+        <div class="step"><h3><i>2</i>Jenis sewa</h3>
+          <div class="seg" id="segPer"><button data-p="harian">Harian</button><button data-p="mingguan">Mingguan</button><button data-p="bulanan">Bulanan</button></div></div>
+        <div class="step"><h3><i>3</i>Durasi & tipe kamar</h3>
+          <div class="row">
+            <label class="f"><span id="durLbl">Jumlah hari</span><input type="number" id="dur" min="1" max="60" value="1"></label>
+            <label class="f">Tanggal masuk<input type="date" id="start"></label>
+          </div>
+          <label class="f">Tipe kamar<select id="selRoom"></select></label>
+        </div>
+        <div class="step"><h3><i>4</i>Fasilitas tambahan <small style="font-weight:400;color:var(--mut)" id="facInfo"></small></h3><div class="fac" id="fac"></div></div>
+      </div>
+      <aside class="card sum">
+        <h3>Ringkasan Harga</h3>
+        <div class="avl" id="avail"></div>
+        <div id="sumBody"></div>
+        <div class="tot"><span>Total</span><span id="total">Rp0</span></div>
+        <a class="btn g" href="#data" style="display:flex;margin-top:14px">Lanjut isi data diri →</a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="data">
+    <h2>Data Diri</h2>
+    <p class="sub">Setelah dikirim, pesananmu dicatat dan diteruskan otomatis ke chat admin (WhatsApp).</p>
+    <form class="card" id="form" novalidate>
+      <div class="row">
+        <label class="f" data-f="nama">Nama lengkap<input type="text" id="nama" placeholder="Sesuai KTP"><span class="err">Nama wajib diisi (min. 3 huruf).</span></label>
+        <label class="f" data-f="hp">Nomor WhatsApp<input type="tel" id="hp" placeholder="08123456789"><span class="err">Masukkan nomor HP yang valid (9–14 digit).</span></label>
+      </div>
+      <div class="row">
+        <label class="f" data-f="email">Email<input type="email" id="email" placeholder="nama@email.com"><span class="err">Format email belum benar.</span></label>
+        <label class="f">Pekerjaan / Instansi<input type="text" id="kerja" placeholder="Mahasiswa / karyawan / dll."></label>
+      </div>
+      <div class="row">
+        <label class="f">Jumlah penghuni<select id="org"><option>1</option><option>2</option></select></label>
+        <label class="f">Jenis kelamin<select id="jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+      </div>
+      <label class="f">Catatan untuk admin (opsional)<textarea id="cat" rows="3" placeholder="Contoh: datang sekitar pukul 14.00"></textarea></label>
+      <button type="submit" class="btn wa">💬 Kirim & Chat Admin</button>
+    </form>
+  </section>
+
+  <footer>© 2026 <span class="brand"> Intan Kost and Guesthous </span> · Jl.Kusno Tongkodu</footer>
+</main>
+
+<!-- ================= PANEL ADMIN ================= -->
+<main id="adm" hidden>
+  <div class="ahead"><h1>Panel Admin · <span class="brand">Intan Kost and Guesthouse</span></h1><span class="mut" id="admDate"></span></div>
+  <div class="atabs" id="atabs"></div>
+  <div id="admMain"></div>
+</main>
+
+<!-- Login -->
+<div class="ov" id="loginOv"><form class="mdl s" id="lgForm">
+  <div class="mh"><h3>🔐 Login Admin</h3><button type="button" class="x" data-close>×</button></div>
+  <div class="mb">
+    <label class="f">Username<input id="lgUser" autocomplete="username"></label>
+    <label class="f">Password<input type="password" id="lgPass" autocomplete="current-password"></label>
+    <p class="err" id="lgErr" style="display:block" hidden>Username atau password salah.</p>
+    <p class="mut">Akun demo: <b>admin</b> / <b>admin123</b> (bisa diganti di Pengaturan).</p>
+  </div>
+  <div class="mf"><button class="btn g" type="submit" style="width:100%">Masuk</button></div>
+</form></div>
+
+<!-- Booking modal (admin) -->
+<div class="ov" id="bkOv"><div class="mdl">
+  <div class="mh"><h3 id="bkTitle">Data penyewa</h3><button class="x" data-close>×</button></div>
+  <div class="mb" id="bkBody">
+    <div class="row"><label class="f">Nama<input id="b_nama"></label><label class="f">No. WhatsApp<input id="b_hp" type="tel"></label></div>
+    <div class="row"><label class="f">Email<input id="b_email" type="email"></label><label class="f">Pekerjaan<input id="b_kerja"></label></div>
+    <div class="row3">
+      <label class="f">Jenis kelamin<select id="b_jk"><option>Laki-laki</option><option>Perempuan</option></select></label>
+      <label class="f">Penghuni<select id="b_org"><option>1</option><option>2</option></select></label>
+      <label class="f">Status<select id="b_status"><option value="menunggu">Menunggu</option><option value="dikonfirmasi">Dikonfirmasi</option><option value="batal">Batal</option></select></label>
+    </div>
+    <div class="row"><label class="f">Lokasi<select id="b_loc" class="pf"></select></label><label class="f">Tipe kamar<select id="b_room" class="pf"></select></label></div>
+    <div class="row3">
+      <label class="f">Jenis sewa<select id="b_per" class="pf"><option value="harian">Harian</option><option value="mingguan">Mingguan</option><option value="bulanan">Bulanan</option></select></label>
+      <label class="f">Durasi<input type="number" id="b_dur" min="1" class="pf"></label>
+      <label class="f">Tanggal masuk<input type="date" id="b_start"></label>
+    </div>
+    <div class="f">Fasilitas</div>
+    <div class="fac" id="b_facs" style="margin-bottom:10px"></div>
+    <label class="chk"><input type="checkbox" id="b_lunas"> Pembayaran sudah lunas</label>
+    <label class="f" style="margin-top:10px">Catatan<textarea id="b_cat" rows="2"></textarea></label>
+    <div class="bktot" id="b_tot"></div>
+  </div>
+  <div class="mf"><button class="btn sm ghost" data-close>Batal</button><button class="btn sm g" id="bkSave">Simpan</button></div>
+</div></div>
+
+<!-- Konfirmasi -->
+<div class="ov" id="cfOv"><div class="mdl s">
+  <div class="mh"><h3>Konfirmasi</h3></div>
+  <div class="mb"><p id="cfMsg"></p></div>
+  <div class="mf"><button class="btn sm ghost" id="cfNo">Batal</button><button class="btn sm red" id="cfOk">Ya</button></div>
+</div></div>
+
+<!-- Chat -->
+<div class="ov" id="chatOv"><div class="chat">
+  <div class="ch-h"><div class="av">A</div><div>Admin <span class="brand">Intan Kost and Guesthouse </span><small id="adNo">online</small></div><button data-close aria-label="Tutup">×</button></div>
+  <div class="ch-b" id="chB"></div>
+  <div class="ch-f"><a class="btn wa" id="waBtn" target="_blank" rel="noopener">Buka WhatsApp</a><button class="btn g" type="button" data-close>Tutup</button></div>
+</div></div>
+
+<!-- Lightbox -->
+<div class="ov" id="lbOv"><div class="lbx">
+  <button id="lbClose" aria-label="Tutup">×</button>
+  <img id="lbImg" alt="">
+  <button class="lbn" id="lbPrev" aria-label="Sebelumnya">‹</button><button class="lbn" id="lbNext" aria-label="Berikutnya">›</button>
+  <p id="lbCap"></p>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* ================= UTILITAS ================= */
+const KEY = "kosnyaman-data-v2";
+const IMG = id => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
+const UNIT = {harian:"hari",mingguan:"minggu",bulanan:"bulan"};
+const PERS = ["harian","mingguan","bulanan"];
+const $ = id => document.getElementById(id);
+const rp = n => "Rp" + Math.round(+n || 0).toLocaleString("id-ID");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+const fmtISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => fmtISO(new Date());
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return fmtISO(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5);
+const fd = s => s ? new Date(s + "T00:00:00").toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}) : "-";
+const fdl = s => s ? new Date(s + "T00:00:00").toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "-";
+const normHp = h => { let d = String(h || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d; };
+const sumBy = (arr, f) => arr.reduce((s, x) => s + (+f(x) || 0), 0);
+
+function endDate(start, per, dur) {
+  const d = new Date(start + "T00:00:00"); dur = Math.max(1, +dur || 1);
+  if (per === "bulanan") { const day = d.getDate(); d.setMonth(d.getMonth() + dur); if (d.getDate() !== day) d.setDate(0); }
+  else d.setDate(d.getDate() + (per === "mingguan" ? 7 * dur : dur));
+  return fmtISO(d);
+}
+const endOf = b => endDate(b.start, b.per, b.dur);
+
+const store = {
+  async get(k) {
+    try { if (window.storage) { const r = await window.storage.get(k); return r ? r.value : null; } } catch (e) {}
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  },
+  async set(k, v) {
+    if (window.storage) { await window.storage.set(k, v); return; }
+    localStorage.setItem(k, v);
+  }
+};
+
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600); }
+function ask(msg, okLabel = "Ya, lanjutkan") {
+  return new Promise(res => {
+    $("cfMsg").textContent = msg; $("cfOk").textContent = okLabel; $("cfOv").classList.add("show");
+    $("cfOk").onclick = () => { $("cfOv").classList.remove("show"); res(true); };
+    $("cfNo").onclick = () => { $("cfOv").classList.remove("show"); res(false); };
+  });
+}
+async function download(name, text, type) {
+  try {
+    if (window.claude && window.claude.use) {
+      const d = await window.claude.use("downloads");
+      if (d && d.save) { await d.save({filename: name, data: text}); toast("File disimpan: " + name); return; }
+    }
+  } catch (e) {}
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function fileToDataURL(file, max = 1000) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement("canvas");
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", .75));
+    }; im.onerror = rej; im.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+/* ================= DATA AWAL (DEMO) ================= */
+function calcWith(data, p) {
+  const l = data.locs.find(x => x.id === p.loc), r = data.rooms.find(x => x.id === p.room) || data.rooms[0];
+  const n = Math.max(1, +p.dur || 1);
+  if (!l) return {items: [], sub: 0, deposit: 0, total: 0};
+  const ru = (+l.base[p.per] || 0) * (r ? +r.mult : 1);
+  const items = [{label: "Kamar " + (r ? r.name : ""), detail: `${rp(ru)} × ${n} ${UNIT[p.per]}`, val: ru * n}];
+  data.facs.filter(f => (p.facs || []).includes(f.id)).forEach(f =>
+    items.push({label: f.name, detail: `${rp(f.p[p.per])} × ${n} ${UNIT[p.per]}`, val: (+f.p[p.per] || 0) * n}));
+  const sub = Math.round(sumBy(items, i => i.val));
+  const deposit = p.per === "bulanan" ? (+data.settings.deposit || 0) : 0;
+  return {items, sub, deposit, total: sub + deposit};
+}
+
+function defaults() {
+  const d = {
+    settings: {
+      brand: "Intan Kost and Guesthouse", wa: "6287814363438",
+      tagline: "Sewa kos fleksibel: harian, mingguan, atau bulanan.",
+      sub: "Kamar bersih dengan foto asli. Atur fasilitas sesukamu, lihat harganya langsung, lalu pesan cukup lewat chat.",
+      heroImg: IMG(271624), deposit: 300000, user: "admin", pass: "admin123",
+      common: [{src: IMG(1571460), cap: "Ruang tamu bersama"}, {src: IMG(260931), cap: "Lounge & area kerja"}, {src: IMG(1648776), cap: "Ruang santai"}, {src: IMG(271816), cap: "Pojok baca"}]
+    },
+    locs: [
+      {id: "melati", name: "Kos Melati – Seturan", addr: "Jl. Seturan Raya No. 12, Depok, Sleman, DI Yogyakarta", lat: -7.7708, lng: 110.4098, tags: ["Dekat kampus", "Dekat kafe"], rooms: 12, base: {harian: 120000, mingguan: 700000, bulanan: 2200000}, photos: [IMG(271618), IMG(271619), IMG(2029722)]},
+      {id: "anggrek", name: "Kos Anggrek – Prawirotaman", addr: "Jl. Prawirotaman II No. 5, Mergangsan, Kota Yogyakarta", lat: -7.8185, lng: 110.3695, tags: ["Area wisata", "Dekat kuliner"], rooms: 10, base: {harian: 150000, mingguan: 850000, bulanan: 2600000}, photos: [IMG(279746), IMG(271643), IMG(262048)]},
+      {id: "kenanga", name: "Kos Kenanga – Condongcatur", addr: "Jl. Anggajaya No. 30, Condongcatur, Sleman, DI Yogyakarta", lat: -7.7560, lng: 110.3990, tags: ["Tenang", "Harga hemat"], rooms: 15, base: {harian: 100000, mingguan: 580000, bulanan: 1800000}, photos: [IMG(1743229), IMG(210604), IMG(164595)]}
+    ],
+    rooms: [
+      {id: "std", name: "Standar", size: "3×3 m", mult: 1},
+      {id: "dlx", name: "Deluxe", size: "3×4 m", mult: 1.25},
+      {id: "vip", name: "VIP", size: "4×4 m", mult: 1.5}
+    ],
+    facs: [
+      {id: "ac", name: "AC", desc: "Kamar sejuk", on: true, p: {harian: 20000, mingguan: 100000, bulanan: 300000}},
+      {id: "wifi", name: "WiFi cepat", desc: "Unlimited", on: true, p: {harian: 5000, mingguan: 30000, bulanan: 100000}},
+      {id: "km", name: "Kamar mandi dalam", desc: "Pribadi, bukan bersama", on: true, p: {harian: 25000, mingguan: 130000, bulanan: 400000}},
+      {id: "heater", name: "Water heater", desc: "Air hangat", on: true, p: {harian: 8000, mingguan: 40000, bulanan: 120000}},
+      {id: "laundry", name: "Laundry", desc: "Cuci + setrika, 3 kg/hari", on: true, p: {harian: 15000, mingguan: 80000, bulanan: 250000}},
+      {id: "sarapan", name: "Sarapan", desc: "Setiap pagi", on: true, p: {harian: 20000, mingguan: 120000, bulanan: 450000}},
+      {id: "motor", name: "Parkir motor", desc: "Area aman", on: true, p: {harian: 3000, mingguan: 15000, bulanan: 50000}},
+      {id: "tv", name: "TV + meja kerja", desc: "Hiburan & belajar", on: true, p: {harian: 10000, mingguan: 55000, bulanan: 170000}},
+      {id: "clean", name: "Bersih kamar", desc: "Housekeeping rutin", on: true, p: {harian: 10000, mingguan: 45000, bulanan: 140000}}
+    ],
+    bookings: []
+  };
+  const T = today();
+  const seed = [
+    ["Andi Pratama","L","melati","bulanan",3,-150,"dlx",["wifi","ac","km"],"dikonfirmasi",true],
+    ["Siti Nurhaliza","P","anggrek","bulanan",6,-100,"std",["wifi","km","laundry"],"dikonfirmasi",true],
+    ["Budi Santoso","L","kenanga","mingguan",2,-20,"std",["wifi","motor"],"dikonfirmasi",true],
+    ["Dewi Lestari","P","melati","harian",3,-2,"vip",["ac","wifi","sarapan"],"dikonfirmasi",true],
+    ["Rizky Ramadhan","L","kenanga","bulanan",1,-25,"std",["wifi","motor"],"dikonfirmasi",true],
+    ["Putri Ayu","P","anggrek","mingguan",4,-10,"dlx",["ac","wifi","heater"],"dikonfirmasi",false],
+    ["Fajar Nugroho","L","melati","bulanan",12,-170,"std",["wifi","ac"],"dikonfirmasi",true],
+    ["Maya Sari","P","kenanga","harian",2,3,"std",["wifi"],"menunggu",false],
+    ["Agus Setiawan","L","anggrek","bulanan",2,-75,"vip",["ac","km","wifi","clean"],"dikonfirmasi",true],
+    ["Nadia Putri","P","melati","mingguan",1,1,"dlx",["ac","wifi"],"menunggu",false],
+    ["Yoga Saputra","L","kenanga","harian",5,-45,"std",["wifi"],"batal",false],
+    ["Intan Permata","P","anggrek","bulanan",3,-40,"std",["wifi","km","sarapan"],"dikonfirmasi",true],
+    ["Hendra Wijaya","L","melati","bulanan",6,-120,"dlx",["ac","wifi","km","laundry"],"dikonfirmasi",true],
+    ["Lina Marlina","P","kenanga","mingguan",3,-130,"std",["wifi"],"dikonfirmasi",true],
+    ["Dimas Arya","L","kenanga","bulanan",2,-55,"std",["wifi","motor","heater"],"dikonfirmasi",true],
+    ["Rina Oktaviani","P","anggrek","harian",4,-3,"dlx",["ac","wifi","sarapan","laundry"],"dikonfirmasi",true],
+    ["Teguh Prakoso","L","melati","bulanan",1,4,"std",["wifi","ac"],"dikonfirmasi",false]
+  ];
+  d.bookings = seed.map(([nama, g, loc, per, dur, off, room, facs, status, lunas], i) => {
+    const start = addDays(T, off), c = calcWith(d, {loc, per, dur, room, facs});
+    return {id: uid(), created: addDays(T, Math.min(off, 0) - 2) + "T10:00:00", nama, hp: "0812" + String(34500000 + i * 1237913).slice(-8),
+      email: nama.split(" ")[0].toLowerCase() + "@mail.com", kerja: i % 3 ? "Karyawan" : "Mahasiswa", jk: g === "L" ? "Laki-laki" : "Perempuan", org: "1",
+      loc, per, dur, start, room, facs, sub: c.sub, deposit: c.deposit, total: c.total, status, lunas, cat: "", src: i % 4 ? "Website" : "Admin"};
+  });
+  return d;
+}
+
+let D;
+const calc = p => calcWith(D, p);
+const locOf = id => D.locs.find(l => l.id === id);
+const locName = id => (locOf(id) || {}).name || "(lokasi dihapus)";
+const roomName = id => (D.rooms.find(r => r.id === id) || {}).name || "-";
+function stateOf(b) {
+  if (b.status !== "dikonfirmasi") return b.status;
+  const t = today();
+  if (b.start > t) return "akan datang";
+  if (endOf(b) <= t) return "selesai";
+  return "aktif";
+}
+const stCls = s => s === "akan datang" ? "akan" : s;
+const activeAt = locId => D.bookings.filter(b => b.loc === locId && stateOf(b) === "aktif").length;
+const freeRooms = l => Math.max(0, (+l.rooms || 0) - activeAt(l.id));
+
+async function save() {
+  try { await store.set(KEY, JSON.stringify(D)); }
+  catch (e) { toast("⚠️ Gagal menyimpan. Penyimpanan mungkin penuh, kurangi foto yang diunggah."); }
+}
+function migrate() {
+  const def = defaults();
+  D.settings = Object.assign({}, def.settings, D.settings || {});
+  ["locs", "rooms", "facs", "bookings"].forEach(k => { if (!Array.isArray(D[k])) D[k] = def[k]; });
+  D.locs.forEach(l => { l.photos = l.photos || []; l.tags = l.tags || []; l.base = Object.assign({harian: 0, mingguan: 0, bulanan: 0}, l.base); });
+  D.bookings.forEach(b => { b.facs = b.facs || []; });
+}
+
+/* ================= HALAMAN PUBLIK ================= */
+const S = {loc: "", per: "harian", room: "", dur: 1, start: "", facs: ["wifi"]};
+let map, mLayer, markers = {};
+
+function renderPublic() {
+  const st = D.settings;
+  document.title = st.brand + " – Sewa Kos Harian, Mingguan, Bulanan";
+  document.querySelectorAll(".brand").forEach(e => e.textContent = st.brand);
+  $("heroT").textContent = st.tagline; $("heroS").textContent = st.sub;
+  $("hero").style.backgroundImage = `linear-gradient(110deg,rgba(15,23,42,.88),rgba(15,118,110,.55)),url("${String(st.heroImg).replace(/"/g, "%22")}")`;
+  const totalRooms = sumBy(D.locs, l => l.rooms), free = sumBy(D.locs, l => freeRooms(l));
+  const minH = D.locs.length ? Math.min(...D.locs.map(l => +l.base.harian || 0)) : 0;
+  $("hStats").innerHTML = `<div><b>${D.locs.length}</b><span>lokasi strategis</span></div><div><b>${free}/${totalRooms}</b><span>kamar tersedia hari ini</span></div><div><b>${rp(minH)}</b><span>mulai per hari</span></div>`;
+  if (!locOf(S.loc)) S.loc = D.locs[0] ? D.locs[0].id : "";
+  if (!D.rooms.find(r => r.id === S.room)) S.room = D.rooms[0] ? D.rooms[0].id : "";
+  S.facs = S.facs.filter(id => D.facs.some(f => f.id === id && f.on));
+  $("selLoc").innerHTML = D.locs.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join("");
+  $("selLoc").value = S.loc;
+  $("selRoom").innerHTML = D.rooms.map(r => { const pct = Math.round((r.mult - 1) * 100);
+    return `<option value="${r.id}">${esc(r.name)} (${esc(r.size)})${pct ? ` · ${pct > 0 ? "+" : ""}${pct}%` : ""}</option>`; }).join("");
+  $("selRoom").value = S.room;
+  renderLocs(); renderGallery(); update(); renderMarkers();
+}
+
+function renderLocs() {
+  if (!D.locs.length) { $("locs").innerHTML = '<p class="mut">Belum ada lokasi.</p>'; $("mapnote").textContent = ""; return; }
+  $("locs").innerHTML = D.locs.map(l => { const fr = freeRooms(l); return `
+    <div class="card loc ${l.id === S.loc ? "on" : ""}" data-id="${l.id}">
+      <div class="ph" data-ph="${l.id}">${l.photos[0] ? `<img src="${esc(l.photos[0])}" alt="${esc(l.name)}" loading="lazy">` : ""}
+        <span class="badge">📷 ${l.photos.length} foto</span><span class="avail ${fr ? "" : "full"}">${fr ? `Sisa ${fr} kamar` : "Penuh"}</span></div>
+      <div class="lb"><h3>📍 ${esc(l.name)}</h3><div class="ad">${esc(l.addr)}</div>
+        <div class="pr">${PERS.map(p => `<span>${cap(p)} <b>${rp(l.base[p])}</b></span>`).join("")}</div>
+        <div>${l.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+    </div>`; }).join("");
+  document.querySelectorAll(".loc").forEach(el => el.onclick = e => {
+    const ph = e.target.closest("[data-ph]");
+    if (ph) { const l = locOf(ph.dataset.ph); if (l.photos.length) openLB(l.photos.map(src => ({src, cap: l.name})), 0); }
+    setLoc(el.dataset.id);
+  });
+  const l = locOf(S.loc);
+  if (l) $("mapnote").innerHTML = `Alamat terpilih: <b>${esc(l.addr)}</b> · <a href="https://www.google.com/maps/search/?api=1&query=${+l.lat},${+l.lng}" target="_blank" rel="noopener">Buka di Google Maps</a>`;
+}
+
+function galleryList() {
+  const out = [];
+  D.locs.forEach(l => l.photos.forEach((src, i) => out.push({src, cap: `${l.name} · foto ${i + 1}`})));
+  (D.settings.common || []).forEach(c => out.push(c));
+  return out;
+}
+function renderGallery() {
+  const all = galleryList();
+  const pick = [...(D.settings.common || []).slice(0, 1), ...D.locs.flatMap(l => l.photos.slice(0, 2).map((src, i) => ({src, cap: `${l.name} · foto ${i + 1}`}))), ...(D.settings.common || []).slice(1)].slice(0, 9);
+  $("gal").innerHTML = pick.map(p => `<figure data-src="${esc(p.src)}"><img src="${esc(p.src)}" alt="${esc(p.cap)}" loading="lazy"><figcaption>${esc(p.cap)}</figcaption></figure>`).join("") || '<p class="mut">Belum ada foto.</p>';
+  $("gal").querySelectorAll("figure").forEach(f => f.onclick = () => openLB(all, Math.max(0, all.findIndex(x => x.src === f.dataset.src))));
+}
+
+function initMap() {
+  if (!window.L) { $("map").innerHTML = '<p style="padding:20px;color:#64748b">Peta tidak dapat dimuat. Gunakan tautan Google Maps di bawah.</p>'; return; }
+  map = L.map("map", {scrollWheelZoom: false});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(map);
+  mLayer = L.layerGroup().addTo(map);
+  renderMarkers();
+}
+function renderMarkers() {
+  if (!map) return;
+  mLayer.clearLayers(); markers = {};
+  D.locs.forEach(l => {
+    if (isNaN(parseFloat(l.lat)) || isNaN(parseFloat(l.lng))) return;
+    const m = L.marker([+l.lat, +l.lng]).bindPopup(`${l.photos[0] ? `<img src="${esc(l.photos[0])}" style="width:170px;height:95px;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px">` : ""}<b>${esc(l.name)}</b><br>${esc(l.addr)}`);
+    m.on("click", () => setLoc(l.id)); mLayer.addLayer(m); markers[l.id] = m;
+  });
+  const l = locOf(S.loc); if (l) map.setView([+l.lat, +l.lng], 13);
+}
+function setLoc(id) {
+  S.loc = id; $("selLoc").value = id; renderLocs(); update();
+  const l = locOf(id);
+  if (map && l && markers[id]) { map.setView([+l.lat, +l.lng], 15, {animate: false}); markers[id].openPopup(); }
+}
+
+function renderFacs() {
+  const fs = D.facs.filter(f => f.on);
+  $("fac").innerHTML = fs.map(f => `
+    <label class="${S.facs.includes(f.id) ? "on" : ""}"><input type="checkbox" value="${f.id}" ${S.facs.includes(f.id) ? "checked" : ""}>
+      <span class="n">${esc(f.name)}<small>${esc(f.desc)}</small></span><span class="p">+${rp(f.p[S.per])}</span></label>`).join("") || '<p class="mut">Tidak ada fasilitas tambahan.</p>';
+  $("fac").querySelectorAll("input").forEach(c => c.onchange = () => {
+    S.facs = c.checked ? [...S.facs, c.value] : S.facs.filter(x => x !== c.value); update();
+  });
+  $("facInfo").textContent = `(harga per ${UNIT[S.per]})`;
+}
+function update() {
+  S.dur = Math.max(1, Math.min(60, parseInt($("dur").value) || 1));
+  $("durLbl").textContent = "Jumlah " + UNIT[S.per];
+  document.querySelectorAll("#segPer button").forEach(x => x.classList.toggle("on", x.dataset.p === S.per));
+  renderFacs();
+  const l = locOf(S.loc);
+  if (!l) { $("sumBody").innerHTML = '<p class="mut">Belum ada lokasi.</p>'; $("total").textContent = rp(0); $("avail").textContent = ""; return; }
+  const c = calc({loc: S.loc, per: S.per, dur: S.dur, room: S.room, facs: S.facs}), fr = freeRooms(l);
+  $("avail").innerHTML = fr ? `<span style="color:#15803d">✅ Tersedia ${fr} dari ${l.rooms} kamar</span>` : `<span style="color:#b91c1c">⚠️ Penuh hari ini, admin akan menawarkan alternatif</span>`;
+  $("sumBody").innerHTML = (l.photos[0] ? `<img class="sumimg" src="${esc(l.photos[0])}" alt="">` : "") +
+    `<div class="ln"><span>📍 ${esc(l.name)}<small>${fd(S.start)} → ${fd(endDate(S.start, S.per, S.dur))}</small></span><span></span></div>` +
+    c.items.map(i => `<div class="ln"><span>${esc(i.label)}<small>${i.detail}</small></span><span>${rp(i.val)}</span></div>`).join("") +
+    (c.deposit ? `<div class="ln"><span>Deposit<small>dikembalikan saat keluar</small></span><span>${rp(c.deposit)}</span></div>` : "");
+  $("total").textContent = rp(c.total);
+}
+
+function bindPublic() {
+  $("selLoc").onchange = e => setLoc(e.target.value);
+  $("selRoom").onchange = e => { S.room = e.target.value; update(); };
+  $("dur").oninput = update;
+  $("start").onchange = e => { S.start = e.target.value || today(); update(); };
+  document.querySelectorAll("#segPer button").forEach(b => b.onclick = () => { S.per = b.dataset.p; update(); });
+  S.start = today(); $("start").min = S.start; $("start").value = S.start;
+  $("form").onsubmit = submitBooking;
+}
+function validate() {
+  let ok = true;
+  const set = (k, bad) => { document.querySelector(`[data-f="${k}"]`).classList.toggle("invalid", bad); if (bad) ok = false; };
+  set("nama", $("nama").value.trim().length < 3);
+  const d = $("hp").value.replace(/\D/g, ""); set("hp", d.length < 9 || d.length > 14);
+  const em = $("email").value.trim(); set("email", !!em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));
+  return ok;
+}
+function buildMsg(b) {
+  const fac = D.facs.filter(f => b.facs.includes(f.id)).map(f => f.name).join(", ") || "Tidak ada";
+  const r = D.rooms.find(x => x.id === b.room);
+  return [`Halo Admin ${D.settings.brand}, saya ingin memesan kos:`, "",
+    "*DATA DIRI*", "Nama: " + b.nama, "No. WA: " + b.hp, "Email: " + (b.email || "-"), "Pekerjaan: " + (b.kerja || "-"),
+    "Jenis kelamin: " + b.jk, "Jumlah penghuni: " + b.org, "",
+    "*PESANAN*", "Kode: " + b.id.toUpperCase(), "Lokasi: " + locName(b.loc),
+    `Jenis sewa: ${cap(b.per)} (${b.dur} ${UNIT[b.per]})`, "Tanggal masuk: " + fdl(b.start), "Tanggal keluar: " + fdl(endOf(b)),
+    "Tipe kamar: " + (r ? `${r.name} (${r.size})` : "-"), "Fasilitas: " + fac,
+    "*Total: " + rp(b.total) + "*" + (b.deposit ? ` (termasuk deposit ${rp(b.deposit)})` : ""), "Catatan: " + (b.cat || "-"), "",
+    "Mohon konfirmasi ketersediaan kamar. Terima kasih."].join("\n");
+}
+async function submitBooking(e) {
+  e.preventDefault();
+  if (!validate()) return;
+  if (!locOf(S.loc)) { toast("Belum ada lokasi yang bisa dipesan."); return; }
+  const c = calc({loc: S.loc, per: S.per, dur: S.dur, room: S.room, facs: S.facs});
+  const b = {id: uid(), created: new Date().toISOString(), nama: $("nama").value.trim(), hp: $("hp").value.trim(), email: $("email").value.trim(),
+    kerja: $("kerja").value.trim(), jk: $("jk").value, org: $("org").value, loc: S.loc, per: S.per, dur: S.dur, start: S.start || today(),
+    room: S.room, facs: [...S.facs], sub: c.sub, deposit: c.deposit, total: c.total, status: "menunggu", lunas: false, cat: $("cat").value.trim(), src: "Website"};
+  D.bookings.push(b); await save();
+  const msg = buildMsg(b), url = "https://wa.me/" + normHp(D.settings.wa) + "?text=" + encodeURIComponent(msg);
+  showChat(msg, b.nama, url);
+  try { window.open(url, "_blank"); } catch (err) {}
+  $("form").reset();
+}
+const hhmm = () => new Date().toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"}).replace(".", ":");
+function showChat(msg, nama, url) {
+  const b = $("chB"); b.innerHTML = "";
+  $("adNo").textContent = "+" + normHp(D.settings.wa); $("waBtn").href = url; $("chatOv").classList.add("show");
+  const add = (cls, txt) => { const d = document.createElement("div"); d.className = "m " + cls; d.appendChild(document.createTextNode(txt));
+    const t = document.createElement("time"); t.textContent = hhmm() + (cls === "me" ? " ✓✓" : ""); d.appendChild(t); b.appendChild(d); b.scrollTop = b.scrollHeight; };
+  setTimeout(() => add("me", msg), 300);
+  setTimeout(() => { const t = document.createElement("div"); t.className = "typing"; t.id = "typ"; t.textContent = "Admin sedang mengetik…"; b.appendChild(t); b.scrollTop = b.scrollHeight; }, 1200);
+  setTimeout(() => { const t = $("typ"); if (t) t.remove(); add("ad", `Halo ${nama}! Terima kasih, pesananmu sudah kami terima dan tercatat. Admin akan mengecek ketersediaan kamar dan membalas secepatnya. 🙏`); }, 2800);
+}
+
+/* ================= LIGHTBOX ================= */
+let LB = {list: [], i: 0};
+function openLB(list, i) { LB = {list, i}; $("lbOv").classList.add("show"); showLB(); }
+function showLB() { const p = LB.list[LB.i]; if (!p) return; $("lbImg").src = p.src; $("lbCap").textContent = `${p.cap} · ${LB.i + 1}/${LB.list.length}`; }
+const lbMove = d => { LB.i = (LB.i + d + LB.list.length) % LB.list.length; showLB(); };
+$("lbPrev").onclick = () => lbMove(-1); $("lbNext").onclick = () => lbMove(1);
+$("lbClose").onclick = () => $("lbOv").classList.remove("show");
+$("lbOv").onclick = e => { if (e.target === $("lbOv")) $("lbOv").classList.remove("show"); };
+document.addEventListener("keydown", e => {
+  if ($("lbOv").classList.contains("show")) { if (e.key === "ArrowLeft") lbMove(-1); if (e.key === "ArrowRight") lbMove(1); }
+  if (e.key === "Escape") document.querySelectorAll(".ov.show").forEach(o => { if (o.id !== "cfOv") o.classList.remove("show"); });
+});
+document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) c.closest(".ov").classList.remove("show"); });
+
+/* ================= LOGIN & NAVIGASI ================= */
+let ADMIN = false, ATAB = "dash";
+$("admBtn").onclick = () => { if (ADMIN) showAdmin(); else { $("lgErr").hidden = true; $("loginOv").classList.add("show"); setTimeout(() => $("lgUser").focus(), 50); } };
+$("lgForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("lgUser").value.trim() === D.settings.user && $("lgPass").value === D.settings.pass) {
+    ADMIN = true; $("loginOv").classList.remove("show"); $("lgPass").value = ""; showAdmin(); toast("Selamat datang, " + D.settings.user + "!");
+  } else $("lgErr").hidden = false;
+};
+$("toPub").onclick = showPublic;
+$("logout").onclick = () => { ADMIN = false; showPublic(); toast("Kamu sudah keluar dari panel admin."); };
+$("logo").onclick = e => { e.preventDefault(); if (!$("adm").hidden) showAdmin(); else window.scrollTo({top: 0, behavior: "smooth"}); };
+function showAdmin() {
+  $("pub").hidden = true; $("adm").hidden = false; $("pubNav").hidden = true; $("admNav").hidden = false;
+  $("admDate").textContent = fdl(today()); renderAdmin(); window.scrollTo(0, 0);
+}
+function showPublic() {
+  $("adm").hidden = true; $("pub").hidden = false; $("pubNav").hidden = false; $("admNav").hidden = true;
+  $("admBtn").textContent = ADMIN ? "🛠️ Panel admin" : "🔐 Admin";
+  renderPublic(); setTimeout(() => map && map.invalidateSize(), 60); window.scrollTo(0, 0);
+}
+
+/* ================= PANEL ADMIN ================= */
+const TABS = [["dash", "📊 Dasbor"], ["pny", "👥 Penyewa & Pesanan"], ["lok", "📍 Lokasi & Foto"], ["fas", "🧩 Fasilitas & Kamar"], ["set", "⚙️ Pengaturan"]];
+function renderAdmin() {
+  const w = D.bookings.filter(b => b.status === "menunggu").length;
+  document.querySelectorAll(".brand").forEach(e => e.textContent = D.settings.brand);
+  $("atabs").innerHTML = TABS.map(([k, n]) => `<button data-t="${k}" class="${k === ATAB ? "on" : ""}">${n}${k === "pny" && w ? `<em class="cnt">${w}</em>` : ""}</button>`).join("");
+  $("atabs").querySelectorAll("button").forEach(b => b.onclick = () => { ATAB = b.dataset.t; renderAdmin(); });
+  const m = $("admMain"); m.onclick = null; m.onchange = null; m.oninput = null;
+  ({dash: renderDash, pny: renderTenants, lok: renderLocAdmin, fas: renderFacAdmin, set: renderSettings})[ATAB]();
+}
+
+/* ---------- Dasbor ---------- */
+let chart;
+function renderDash() {
+  const t = today(), ym = t.slice(0, 7), bs = D.bookings;
+  const conf = bs.filter(b => b.status === "dikonfirmasi");
+  const recv = sumBy(conf.filter(b => b.lunas), b => b.sub);
+  const month = sumBy(conf.filter(b => b.lunas && b.start.slice(0, 7) === ym), b => b.sub);
+  const piut = conf.filter(b => !b.lunas), piutV = sumBy(piut, b => b.total);
+  const depo = sumBy(conf.filter(b => b.lunas && stateOf(b) !== "selesai"), b => b.deposit);
+  const akt = conf.filter(b => stateOf(b) === "aktif"), wait = bs.filter(b => b.status === "menunggu");
+  const rooms = sumBy(D.locs, l => l.rooms), occ = rooms ? Math.round(akt.length / rooms * 100) : 0;
+  const days = conf.map(b => daysBetween(b.start, endOf(b))), avg = days.length ? Math.round(days.reduce((a, b) => a + b, 0) / days.length) : 0;
+  const uniq = new Set(bs.filter(b => b.status !== "batal").map(b => normHp(b.hp))).size;
+  const proj = sumBy(conf.filter(b => stateOf(b) === "akan datang"), b => b.sub);
+  const bulan = new Date().toLocaleDateString("id-ID", {month: "long", year: "numeric"});
+  const kpi = (l, v, s, hl) => `<div class="kpi ${hl ? "hl" : ""}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
+  const soon = akt.filter(b => daysBetween(t, endOf(b)) <= 7).sort((a, b) => endOf(a).localeCompare(endOf(b)));
+
+  $("admMain").innerHTML = `
+  <div class="kpis">
+    ${kpi("Total pemasukan diterima", rp(recv), "sewa + fasilitas yang lunas, tanpa deposit", true)}
+    ${kpi("Pemasukan " + bulan, rp(month), "dari penyewa yang masuk bulan ini")}
+    ${kpi("Belum dibayar", rp(piutV), piut.length + " pesanan belum lunas")}
+    ${kpi("Deposit ditahan", rp(depo), "wajib dikembalikan saat keluar")}
+    ${kpi("Penyewa aktif", `${akt.length} <small style="font-size:.8rem">/ ${rooms} kamar</small>`, "sedang menempati kamar")}
+    ${kpi("Tingkat hunian", occ + "%", `<div class="bar"><i style="width:${occ}%"></i></div>`)}
+    ${kpi("Menunggu konfirmasi", wait.length, "pesanan baru dari website")}
+    ${kpi("Rata-rata durasi sewa", avg + " hari", "dari pesanan terkonfirmasi")}
+    ${kpi("Total penyewa", uniq, "orang (berdasarkan nomor WA)")}
+    ${kpi("Pemasukan akan datang", rp(proj), "dari penyewa yang belum masuk")}
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Pemasukan 6 bulan terakhir</h3><div style="height:260px;position:relative"><canvas id="chInc"></canvas></div>
+      <p class="mut" style="margin-top:6px">Dicatat pada bulan tanggal masuk, hanya pesanan yang sudah lunas.</p></div>
+    <div class="card"><h3>Hunian & pemasukan per lokasi</h3><div class="tbl-w"><table>
+      <thead><tr><th>Lokasi</th><th>Terisi</th><th>Hunian</th><th>Pemasukan</th></tr></thead><tbody>
+      ${D.locs.map(l => { const a = activeAt(l.id), p = l.rooms ? Math.round(a / l.rooms * 100) : 0;
+        return `<tr><td><b>${esc(l.name)}</b></td><td>${a}/${l.rooms}</td><td>${p}%<div class="bar"><i style="width:${Math.min(100, p)}%"></i></div></td><td>${rp(sumBy(conf.filter(b => b.lunas && b.loc === l.id), b => b.sub))}</td></tr>`; }).join("")}
+      </tbody></table></div>
+      <h3 style="margin-top:16px">Pemasukan per jenis sewa</h3>
+      ${PERS.map(p => { const v = sumBy(conf.filter(b => b.lunas && b.per === p), b => b.sub); const pc = recv ? Math.round(v / recv * 100) : 0;
+        return `<div class="list-i"><span>${cap(p)} <span class="mut">(${conf.filter(b => b.per === p).length} pesanan)</span></span><span><b>${rp(v)}</b> <span class="mut">${pc}%</span></span></div>`; }).join("")}
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>⏰ Masa sewa berakhir ≤ 7 hari</h3>
+      ${soon.map(b => { const e = endOf(b), n = daysBetween(t, e);
+        const msg = `Halo ${b.nama}, kami dari ${D.settings.brand}. Masa sewa kamu di ${locName(b.loc)} berakhir pada ${fdl(e)}. Apakah ingin diperpanjang? Terima kasih 🙏`;
+        return `<div class="list-i"><span><b>${esc(b.nama)}</b><br><span class="mut">${esc(locName(b.loc))} · berakhir ${fd(e)} (${n ? n + " hari lagi" : "hari ini"})</span></span>
+          <span class="act"><a href="https://wa.me/${normHp(b.hp)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">💬 Ingatkan</a></span></div>`; }).join("") || '<p class="mut">Tidak ada sewa yang segera berakhir.</p>'}
+    </div>
+    <div class="card"><h3>🆕 Pesanan menunggu konfirmasi</h3>
+      ${wait.map(b => `<div class="list-i"><span><b>${esc(b.nama)}</b> · ${rp(b.total)}<br><span class="mut">${esc(locName(b.loc))} · ${cap(b.per)} ${b.dur} ${UNIT[b.per]} · masuk ${fd(b.start)}</span></span>
+        <span class="act"><button class="ok" data-ok="${b.id}">✓ Terima</button><button class="del" data-no="${b.id}">Tolak</button></span></div>`).join("") || '<p class="mut">Tidak ada pesanan baru.</p>'}
+    </div>
+  </div>`;
+
+  $("admMain").onclick = async e => {
+    const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]");
+    if (ok) { const b = D.bookings.find(x => x.id === ok.dataset.ok); if (!b) return; if (freeRooms(locOf(b.loc) || {rooms: 0, id: ""}) <= 0 && b.start <= t) toast("⚠️ Perhatian: lokasi ini sedang penuh."); b.status = "dikonfirmasi"; await save(); renderAdmin(); toast("Pesanan " + b.nama + " dikonfirmasi."); }
+    if (no) { const b = D.bookings.find(x => x.id === no.dataset.no); if (b && await ask(`Tolak pesanan ${b.nama}? Status akan menjadi "batal".`, "Ya, tolak")) { b.status = "batal"; await save(); renderAdmin(); } }
+  };
+
+  if (window.Chart) {
+    const months = [];
+    for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); months.push({k: fmtISO(d).slice(0, 7), l: d.toLocaleDateString("id-ID", {month: "short", year: "2-digit"})}); }
+    const colors = {harian: "#f59e0b", mingguan: "#14b8a6", bulanan: "#0f766e"};
+    if (chart) chart.destroy();
+    chart = new Chart($("chInc"), {
+      type: "bar",
+      data: {labels: months.map(m => m.l), datasets: PERS.map(p => ({label: cap(p), backgroundColor: colors[p], borderRadius: 4,
+        data: months.map(m => sumBy(conf.filter(b => b.lunas && b.per === p && b.start.slice(0, 7) === m.k), b => b.sub))}))},
+      options: {responsive: true, maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: c => `${c.dataset.label}: ${rp(c.raw)}`}}, legend: {position: "bottom"}},
+        scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, ticks: {callback: v => v >= 1e6 ? (v / 1e6).toLocaleString("id-ID", {maximumFractionDigits: 1}) + " jt" : v >= 1e3 ? Math.round(v / 1e3) + " rb" : v}}}}
+    });
+  } else $("chInc").parentElement.innerHTML = '<p class="mut">Grafik tidak dapat dimuat.</p>';
+}
+
+/* ---------- Penyewa ---------- */
+const F = {q: "", st: "", loc: "", per: ""};
+function renderTenants() {
+  $("admMain").innerHTML = `<div class="card">
+    <div class="toolbar">
+      <input id="fq" placeholder="🔎 Cari nama / no. WA / kode…" value="${esc(F.q)}">
+      <select id="fst">${["", "menunggu", "aktif", "akan datang", "selesai", "batal"].map(s => `<option value="${s}" ${F.st === s ? "selected" : ""}>${s ? cap(s) : "Semua status"}</option>`).join("")}</select>
+      <select id="floc"><option value="">Semua lokasi</option>${D.locs.map(l => `<option value="${l.id}" ${F.loc === l.id ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select>
+      <select id="fper"><option value="">Semua jenis sewa</option>${PERS.map(p => `<option value="${p}" ${F.per === p ? "selected" : ""}>${cap(p)}</option>`).join("")}</select>
+    </div>
+    <div class="toolbar"><span class="mut" id="tsum" style="flex:1"></span><button class="btn sm ghost" id="csv">⬇ Ekspor CSV</button><button class="btn sm g" id="addBk">+ Tambah penyewa</button></div>
+    <div class="tbl-w"><table><thead><tr><th>Penyewa</th><th>Lokasi & kamar</th><th>Sewa</th><th>Periode</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </div>`;
+  $("fq").oninput = e => { F.q = e.target.value; renderRows(); };
+  $("fst").onchange = e => { F.st = e.target.value; renderRows(); };
+  $("floc").onchange = e => { F.loc = e.target.value; renderRows(); };
+  $("fper").onchange = e => { F.per = e.target.value; renderRows(); };
+  $("addBk").onclick = () => openBk(null);
+  $("csv").onclick = exportCSV;
+  $("tbody").onclick = async e => {
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const b = D.bookings.find(x => x.id === btn.closest("tr").dataset.id); if (!b) return;
+    if (btn.dataset.act === "edit") openBk(b.id);
+    if (btn.dataset.act === "ok") { b.status = "dikonfirmasi"; await save(); renderAdmin(); toast("Pesanan dikonfirmasi."); }
+    if (btn.dataset.act === "del" && await ask(`Hapus data ${b.nama}? Tindakan ini tidak dapat dibatalkan.`, "Ya, hapus")) {
+      D.bookings = D.bookings.filter(x => x !== b); await save(); renderAdmin(); toast("Data dihapus.");
+    }
+  };
+  $("tbody").onchange = async e => {
+    if (!e.target.dataset.lunas) return;
+    const b = D.bookings.find(x => x.id === e.target.dataset.lunas); b.lunas = e.target.checked; await save(); renderRows();
+    toast(b.lunas ? "Ditandai lunas." : "Ditandai belum lunas.");
+  };
+  renderRows();
+}
+function filtered() {
+  const q = F.q.trim().toLowerCase();
+  return D.bookings.filter(b => {
+    if (F.st && stateOf(b) !== F.st) return false;
+    if (F.loc && b.loc !== F.loc) return false;
+    if (F.per && b.per !== F.per) return false;
+    if (q && !(b.nama.toLowerCase().includes(q) || String(b.hp).includes(q) || b.id.includes(q))) return false;
+    return true;
+  }).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+}
+function renderRows() {
+  const rows = filtered(), t = today();
+  const nonBatal = rows.filter(b => b.status !== "batal");
+  $("tsum").textContent = `${rows.length} data · nilai sewa ${rp(sumBy(nonBatal, b => b.total))} · sudah dibayar ${rp(sumBy(nonBatal.filter(b => b.lunas), b => b.total))}`;
+  $("tbody").innerHTML = rows.map(b => {
+    const s = stateOf(b), e = endOf(b);
+    const info = s === "aktif" ? `sisa ${daysBetween(t, e)} hari` : s === "akan datang" ? `masuk ${daysBetween(t, b.start)} hari lagi` : "";
+    const fac = D.facs.filter(f => b.facs.includes(f.id)).map(f => f.name).join(", ");
+    return `<tr data-id="${b.id}">
+      <td><b>${esc(b.nama)}</b><div class="mut">${esc(b.hp)}</div><div class="mut">#${b.id.toUpperCase()} · ${esc(b.src || "")}</div></td>
+      <td>${esc(locName(b.loc))}<div class="mut">${esc(roomName(b.room))}${fac ? " · " + esc(fac) : ""}</div></td>
+      <td>${cap(b.per)}<div class="mut">${b.dur} ${UNIT[b.per]} (${daysBetween(b.start, e)} hari)</div></td>
+      <td style="white-space:nowrap">${fd(b.start)}<div class="mut">→ ${fd(e)}</div><div class="mut">${info}</div></td>
+      <td><b>${rp(b.total)}</b>${b.deposit ? `<div class="mut">incl. deposit ${rp(b.deposit)}</div>` : ""}
+        <label class="chk"><input type="checkbox" data-lunas="${b.id}" ${b.lunas ? "checked" : ""}> Lunas</label></td>
+      <td><span class="st ${stCls(s)}">${cap(s)}</span></td>
+      <td class="act">${b.status === "menunggu" ? `<button class="ok" data-act="ok">✓ Konfirmasi</button>` : ""}<button data-act="edit">✏️ Edit</button><a href="https://wa.me/${normHp(b.hp)}" target="_blank" rel="noopener">💬 WA</a><button class="del" data-act="del">🗑</button></td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="7" class="mut" style="text-align:center;padding:24px">Tidak ada data yang cocok.</td></tr>';
+}
+function exportCSV() {
+  const head = ["Kode", "Dibuat", "Nama", "No WA", "Email", "Pekerjaan", "Jenis kelamin", "Penghuni", "Lokasi", "Tipe kamar", "Jenis sewa", "Durasi", "Satuan", "Tanggal masuk", "Tanggal keluar", "Lama (hari)", "Fasilitas", "Sewa+fasilitas", "Deposit", "Total", "Lunas", "Status", "Sumber", "Catatan"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = filtered().map(b => [b.id.toUpperCase(), (b.created || "").slice(0, 10), b.nama, b.hp, b.email, b.kerja, b.jk, b.org, locName(b.loc), roomName(b.room), cap(b.per), b.dur, UNIT[b.per], b.start, endOf(b), daysBetween(b.start, endOf(b)),
+    D.facs.filter(f => b.facs.includes(f.id)).map(f => f.name).join("; "), b.sub, b.deposit, b.total, b.lunas ? "Ya" : "Tidak", cap(stateOf(b)), b.src, b.cat].map(q).join(";"));
+  download(`penyewa-${today()}.csv`, "\uFEFF" + [head.map(q).join(";"), ...lines].join("\n"), "text/csv");
+}
+
+/* ---------- Modal penyewa ---------- */
+let BK = null, bkDirty = false;
+function openBk(id) {
+  if (!D.locs.length) { toast("Tambahkan lokasi terlebih dahulu."); return; }
+  const b = id ? D.bookings.find(x => x.id === id) : null;
+  BK = b ? JSON.parse(JSON.stringify(b)) : {id: null, nama: "", hp: "", email: "", kerja: "", jk: "Laki-laki", org: "1", loc: D.locs[0].id, per: "bulanan", dur: 1, start: today(), room: D.rooms[0] ? D.rooms[0].id : "", facs: [], status: "dikonfirmasi", lunas: false, cat: "", src: "Admin"};
+  bkDirty = !b;
+  $("bkTitle").textContent = b ? "Edit data penyewa" : "Tambah penyewa";
+  $("b_loc").innerHTML = D.locs.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join("");
+  $("b_room").innerHTML = D.rooms.map(r => `<option value="${r.id}">${esc(r.name)} (${esc(r.size)})</option>`).join("");
+  ["nama", "hp", "email", "kerja", "jk", "org", "status", "loc", "room", "per", "dur", "start", "cat"].forEach(k => $("b_" + k).value = BK[k] ?? "");
+  $("b_lunas").checked = !!BK.lunas;
+  $("b_facs").innerHTML = D.facs.map(f => `<label class="${BK.facs.includes(f.id) ? "on" : ""}"><input type="checkbox" class="pf" value="${f.id}" ${BK.facs.includes(f.id) ? "checked" : ""}><span class="n">${esc(f.name)}${f.on ? "" : "<small>tidak tampil di website</small>"}</span></label>`).join("");
+  bkTotal(); $("bkOv").classList.add("show");
+}
+function readBk() {
+  ["nama", "hp", "email", "kerja", "jk", "org", "status", "loc", "room", "per", "start", "cat"].forEach(k => BK[k] = $("b_" + k).value.trim());
+  BK.dur = Math.max(1, parseInt($("b_dur").value) || 1); BK.start = BK.start || today();
+  BK.facs = [...document.querySelectorAll("#b_facs input:checked")].map(i => i.value); BK.lunas = $("b_lunas").checked;
+}
+function bkTotal() {
+  readBk();
+  const c = bkDirty ? calc(BK) : {sub: BK.sub, deposit: BK.deposit, total: BK.total}, e = endOf(BK);
+  $("b_tot").innerHTML = `Periode: <b>${fd(BK.start)} → ${fd(e)}</b> (${daysBetween(BK.start, e)} hari)<br>Sewa + fasilitas: <b>${rp(c.sub)}</b> · Deposit: <b>${rp(c.deposit)}</b><br>Total: <b class="big">${rp(c.total)}</b>` +
+    (bkDirty && BK.id ? '<div class="mut">Harga dihitung ulang dengan tarif saat ini.</div>' : "");
+}
+$("bkBody").addEventListener("input", e => { if (e.target.classList.contains("pf")) bkDirty = true; if (e.target.closest("#b_facs")) e.target.parentElement.classList.toggle("on", e.target.checked); bkTotal(); });
+$("bkBody").addEventListener("change", e => { if (e.target.classList.contains("pf")) bkDirty = true; bkTotal(); });
+$("bkSave").onclick = async () => {
+  readBk();
+  if (BK.nama.length < 2 || BK.hp.replace(/\D/g, "").length < 9) { toast("Nama dan nomor WA wajib diisi dengan benar."); return; }
+  if (bkDirty) Object.assign(BK, (({sub, deposit, total}) => ({sub, deposit, total}))(calc(BK)));
+  if (!BK.id) { BK.id = uid(); BK.created = new Date().toISOString(); D.bookings.push(BK); }
+  else D.bookings = D.bookings.map(x => x.id === BK.id ? BK : x);
+  await save(); $("bkOv").classList.remove("show"); renderAdmin(); toast("Data penyewa disimpan.");
+};
+
+/* ---------- Lokasi & foto ---------- */
+function renderLocAdmin() {
+  $("admMain").innerHTML = `<div class="toolbar"><p class="mut" style="flex:1">Ubah nama, alamat, koordinat peta, harga dasar, jumlah kamar, dan foto. Klik <b>Simpan</b> di setiap kartu.</p><button class="btn sm g" id="addLoc">+ Tambah lokasi</button></div>` +
+  D.locs.map(l => `<div class="card lcard" data-id="${l.id}">
+    <h3>📍 ${esc(l.name)} <span class="mut">· ${activeAt(l.id)}/${l.rooms} kamar terisi</span></h3>
+    <div class="row"><label class="f">Nama kos<input name="name" value="${esc(l.name)}"></label><label class="f">Jumlah kamar<input type="number" min="0" name="rooms" value="${l.rooms}"></label></div>
+    <label class="f">Alamat<input name="addr" value="${esc(l.addr)}"></label>
+    <div class="row3"><label class="f">Latitude<input name="lat" value="${l.lat}"></label><label class="f">Longitude<input name="lng" value="${l.lng}"></label><label class="f">Tag (pisahkan koma)<input name="tags" value="${esc(l.tags.join(", "))}"></label></div>
+    <div class="row3">${PERS.map(p => `<label class="f">Harga ${p} (Rp)<input type="number" min="0" step="1000" name="b_${p}" value="${l.base[p]}"></label>`).join("")}</div>
+    <div class="f">Foto (${l.photos.length}) · foto pertama menjadi foto utama</div>
+    <div class="photos">${l.photos.map((p, i) => `<div><img src="${esc(p)}" alt="">${i ? `<button class="pm" data-pact="main" data-i="${i}" title="Jadikan foto utama">★</button>` : '<span class="mainb">Utama</span>'}<button class="pd" data-pact="del" data-i="${i}" title="Hapus foto">×</button></div>`).join("") || '<span class="mut">Belum ada foto.</span>'}</div>
+    <div class="toolbar"><input name="newurl" placeholder="Tempel URL foto (https://…)"><button class="btn sm ghost" data-pact="url">+ Tambah URL</button>
+      <label class="btn sm ghost">📤 Unggah foto<input type="file" accept="image/*" multiple data-pact="file" hidden></label></div>
+    <div class="toolbar end"><button class="btn sm red" data-act="del">Hapus lokasi</button><button class="btn sm g" data-act="save">💾 Simpan</button></div>
+  </div>`).join("");
+
+  $("addLoc").onclick = async () => {
+    const ref = D.locs[0] || {lat: -7.78, lng: 110.38};
+    D.locs.push({id: uid(), name: "Kos Baru", addr: "Alamat kos baru", lat: +(+ref.lat + .01).toFixed(4), lng: +(+ref.lng + .01).toFixed(4), tags: [], rooms: 10, base: {harian: 100000, mingguan: 600000, bulanan: 1900000}, photos: []});
+    await save(); renderAdmin(); toast("Lokasi baru ditambahkan. Lengkapi datanya di bawah.");
+  };
+  $("admMain").onclick = async e => {
+    const b = e.target.closest("[data-act],[data-pact]"); if (!b || b.tagName === "INPUT") return;
+    const card = b.closest(".lcard"); if (!card) return;
+    const l = applyLocCard(card), a = b.dataset.act || b.dataset.pact, i = +b.dataset.i;
+    if (a === "save") { await save(); renderAdmin(); toast("Lokasi disimpan."); return; }
+    if (a === "del") {
+      const n = D.bookings.filter(x => x.loc === l.id).length;
+      if (await ask(`Hapus lokasi "${l.name}"?${n ? ` Ada ${n} data penyewa di lokasi ini; datanya tetap tersimpan.` : ""}`, "Ya, hapus")) { D.locs = D.locs.filter(x => x !== l); await save(); renderAdmin(); toast("Lokasi dihapus."); }
+      return;
+    }
+    if (a === "main") { const [p] = l.photos.splice(i, 1); l.photos.unshift(p); }
+    if (a === "del" + "") {}
+    if (b.dataset.pact === "del") l.photos.splice(i, 1);
+    if (a === "url") { const u = card.querySelector('[name="newurl"]').value.trim(); if (!/^(https?:|data:image)/.test(u)) { toast("Masukkan URL foto yang valid (https://…)."); return; } l.photos.push(u); }
+    await save(); renderAdmin();
+  };
+  $("admMain").onchange = async e => {
+    if (e.target.dataset.pact !== "file") return;
+    const card = e.target.closest(".lcard"), l = applyLocCard(card);
+    toast("Mengunggah foto…");
+    for (const f of e.target.files) { try { l.photos.push(await fileToDataURL(f)); } catch (err) { toast("Gagal membaca " + f.name); } }
+    await save(); renderAdmin(); toast("Foto ditambahkan.");
+  };
+}
+function applyLocCard(card) {
+  const l = locOf(card.dataset.id), v = n => card.querySelector(`[name="${n}"]`).value;
+  l.name = v("name").trim() || l.name; l.addr = v("addr").trim(); l.rooms = Math.max(0, parseInt(v("rooms")) || 0);
+  l.lat = isNaN(parseFloat(v("lat"))) ? l.lat : parseFloat(v("lat")); l.lng = isNaN(parseFloat(v("lng"))) ? l.lng : parseFloat(v("lng"));
+  l.tags = v("tags").split(",").map(s => s.trim()).filter(Boolean);
+  PERS.forEach(p => l.base[p] = Math.max(0, parseInt(v("b_" + p)) || 0));
+  return l;
+}
+
+/* ---------- Fasilitas & kamar ---------- */
+function renderFacAdmin() {
+  $("admMain").innerHTML = `
+  <div class="card" style="margin-bottom:16px"><h3>🧩 Fasilitas tambahan</h3><p class="mut" style="margin-bottom:10px">Harga per satuan sewa. Matikan "Tampil" untuk menyembunyikan fasilitas dari website.</p>
+    <div class="tbl-w"><table class="ti" id="facT"><thead><tr><th>Tampil</th><th>Nama</th><th>Keterangan</th><th>Per hari</th><th>Per minggu</th><th>Per bulan</th><th></th></tr></thead><tbody>
+    ${D.facs.map(f => `<tr data-id="${f.id}"><td><input type="checkbox" name="on" ${f.on ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--g)"></td>
+      <td><input name="name" value="${esc(f.name)}"></td><td><input name="desc" value="${esc(f.desc)}"></td>
+      ${PERS.map(p => `<td><input type="number" min="0" step="1000" name="${p}" value="${f.p[p]}"></td>`).join("")}
+      <td class="act"><button class="del" data-delfac="${f.id}">🗑</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <button class="btn sm ghost" id="addFac" style="margin-top:10px">+ Tambah fasilitas</button></div>
+  <div class="card"><h3>🛏️ Tipe kamar</h3><p class="mut" style="margin-bottom:10px">Selisih harga dihitung dari harga dasar lokasi. Contoh: 25 berarti 25% lebih mahal.</p>
+    <div class="tbl-w"><table class="ti" id="roomT"><thead><tr><th>Nama</th><th>Ukuran</th><th>Selisih harga (%)</th><th></th></tr></thead><tbody>
+    ${D.rooms.map(r => `<tr data-id="${r.id}"><td><input name="name" value="${esc(r.name)}"></td><td><input name="size" value="${esc(r.size)}"></td><td><input type="number" step="5" name="pct" value="${Math.round((r.mult - 1) * 100)}"></td><td class="act"><button class="del" data-delroom="${r.id}">🗑</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <button class="btn sm ghost" id="addRoom" style="margin-top:10px">+ Tambah tipe kamar</button></div>
+  <div class="savebar"><button class="btn g" id="saveFac">💾 Simpan semua perubahan</button></div>`;
+  const read = () => {
+    document.querySelectorAll("#facT tbody tr").forEach(tr => { const f = D.facs.find(x => x.id === tr.dataset.id), g = n => tr.querySelector(`[name="${n}"]`);
+      f.on = g("on").checked; f.name = g("name").value.trim() || f.name; f.desc = g("desc").value.trim(); PERS.forEach(p => f.p[p] = Math.max(0, parseInt(g(p).value) || 0)); });
+    document.querySelectorAll("#roomT tbody tr").forEach(tr => { const r = D.rooms.find(x => x.id === tr.dataset.id), g = n => tr.querySelector(`[name="${n}"]`);
+      r.name = g("name").value.trim() || r.name; r.size = g("size").value.trim(); r.mult = Math.max(0.1, 1 + (parseFloat(g("pct").value) || 0) / 100); });
+  };
+  $("addFac").onclick = () => { read(); D.facs.push({id: uid(), name: "Fasilitas baru", desc: "", on: true, p: {harian: 5000, mingguan: 30000, bulanan: 100000}}); renderAdmin(); };
+  $("addRoom").onclick = () => { read(); D.rooms.push({id: uid(), name: "Tipe baru", size: "3×3 m", mult: 1}); renderAdmin(); };
+  $("saveFac").onclick = async () => { read(); await save(); renderAdmin(); toast("Fasilitas & tipe kamar disimpan."); };
+  $("admMain").onclick = async e => {
+    const df = e.target.closest("[data-delfac]"), dr = e.target.closest("[data-delroom]");
+    if (df) { read(); D.facs = D.facs.filter(f => f.id !== df.dataset.delfac); await save(); renderAdmin(); toast("Fasilitas dihapus."); }
+    if (dr) { if (D.rooms.length <= 1) { toast("Minimal harus ada satu tipe kamar."); return; } read(); D.rooms = D.rooms.filter(r => r.id !== dr.dataset.delroom); await save(); renderAdmin(); toast("Tipe kamar dihapus."); }
+  };
+}
+
+/* ---------- Pengaturan ---------- */
+function renderSettings() {
+  const s = D.settings;
+  $("admMain").innerHTML = `
+  <div class="g2">
+    <div class="card"><h3>🏷️ Informasi website</h3>
+      <label class="f">Nama usaha<input id="s_brand" value="${esc(s.brand)}"></label>
+      <label class="f">Nomor WhatsApp admin (format +6287814363438)<input id="s_wa" value="${esc(s.wa)}"></label>
+      <label class="f">Judul utama<input id="s_tagline" value="${esc(s.tagline)}"></label>
+      <label class="f">Deskripsi singkat<textarea id="s_sub" rows="2">${esc(s.sub)}</textarea></label>
+      <label class="f">Deposit sewa bulanan (Rp)<input type="number" min="0" step="50000" id="s_dep" value="${s.deposit}"></label>
+    </div>
+    <div class="card"><h3>🖼️ Foto sampul & area bersama</h3>
+      <div class="f">Foto sampul (hero)</div><img class="hprev" id="s_heroPrev" src="${esc(s.heroImg)}" alt="">
+      <div class="toolbar"><input id="s_hero" value="${s.heroImg.startsWith("data:") ? "" : esc(s.heroImg)}" placeholder="${s.heroImg.startsWith("data:") ? "(foto unggahan)" : "URL foto"}"><label class="btn sm ghost">📤 Unggah<input type="file" accept="image/*" id="s_heroFile" hidden></label></div>
+      <label class="f">Foto area bersama (satu per baris: URL | keterangan)<textarea id="s_common" rows="5">${esc((s.common || []).map(c => c.src + " | " + c.cap).join("\n"))}</textarea></label>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>🔐 Akun admin</h3>
+      <label class="f">Username<input id="s_user" value="${esc(s.user)}"></label>
+      <div class="row"><label class="f">Password baru<input type="password" id="s_p1" placeholder="Kosongkan jika tidak diganti"></label><label class="f">Ulangi password<input type="password" id="s_p2"></label></div>
+    </div>
+    <div class="card"><h3>💾 Cadangan data</h3><p class="mut" style="margin-bottom:10px">Simpan seluruh data (lokasi, foto, harga, penyewa) ke file JSON, atau pulihkan dari file cadangan.</p>
+      <div class="toolbar"><button class="btn sm ghost" id="expJson">⬇ Ekspor cadangan</button><label class="btn sm ghost">⬆ Impor cadangan<input type="file" accept=".json,application/json" id="impJson" hidden></label>
+      <button class="btn sm red" id="resetDemo">↺ Reset ke data demo</button></div>
+    </div>
+  </div>
+  <div class="savebar"><button class="btn g" id="saveSet">💾 Simpan pengaturan</button></div>`;
+  let heroData = s.heroImg;
+  $("s_hero").oninput = e => { if (e.target.value.trim()) { heroData = e.target.value.trim(); $("s_heroPrev").src = heroData; } };
+  $("s_heroFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; heroData = await fileToDataURL(f, 1600); $("s_heroPrev").src = heroData; $("s_hero").value = ""; $("s_hero").placeholder = "(foto unggahan)"; toast("Foto sampul siap. Klik Simpan."); };
+  $("saveSet").onclick = async () => {
+    const p1 = $("s_p1").value, p2 = $("s_p2").value;
+    if (p1 && p1 !== p2) { toast("Password baru tidak sama."); return; }
+    if (p1 && p1.length < 6) { toast("Password minimal 6 karakter."); return; }
+    const wa = normHp($("s_wa").value); if (wa.length < 10) { toast("Nomor WhatsApp admin belum benar."); return; }
+    Object.assign(s, {brand: $("s_brand").value.trim() || s.brand, wa, tagline: $("s_tagline").value.trim(), sub: $("s_sub").value.trim(),
+      deposit: Math.max(0, parseInt($("s_dep").value) || 0), heroImg: heroData, user: $("s_user").value.trim() || s.user,
+      common: $("s_common").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => { const [src, ...c] = x.split("|"); return {src: src.trim(), cap: (c.join("|").trim() || "Area bersama")}; }).filter(c => /^(https?:|data:image)/.test(c.src))});
+    if (p1) s.pass = p1;
+    await save(); renderAdmin(); toast("Pengaturan disimpan.");
+  };
+  $("expJson").onclick = () => download(`cadangan-kos-${today()}.json`, JSON.stringify(D, null, 2), "application/json");
+  $("impJson").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.locs) || !Array.isArray(o.bookings)) throw 0;
+      if (!await ask("Data sekarang akan diganti dengan isi file cadangan. Lanjutkan?")) return;
+      D = o; migrate(); await save(); renderAdmin(); toast("Data berhasil dipulihkan.");
+    } catch (err) { toast("File cadangan tidak valid."); }
+  };
+  $("resetDemo").onclick = async () => { if (await ask("Semua data akan dikembalikan ke data demo awal. Lanjutkan?", "Ya, reset")) { D = defaults(); await save(); renderAdmin(); toast("Data demo dipulihkan. Login: admin / admin12345"); } };
+}
+
+/* ================= MULAI ================= */
+(async () => {
+  let raw = null; try { raw = await store.get(KEY); } catch (e) {}
+  try { D = raw ? JSON.parse(raw) : null; } catch (e) { D = null; }
+  if (!D) { D = defaults(); await save(); } else migrate();
+  bindPublic(); renderPublic(); initMap();
+})();
+</script>
+</body>
+</html>
